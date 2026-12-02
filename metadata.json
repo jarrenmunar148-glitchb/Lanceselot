@@ -1,0 +1,6 @@
+{
+  "name": "A Doll's House — Stage Production Archive",
+  "description": "An editorial theatre showcase and cast archive for Henrik Ibsen's A Doll's House, featuring character profiles, accessible photo uploads, pictorials, performance notes, and ensemble credits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

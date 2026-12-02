@@ -1,0 +1,130 @@
+{
+  "entities": {
+    "ArchivePhoto": {
+      "title": "Archive Photo",
+      "description": "Shared production photograph stored for a hero cover, closing tableau, or character portrait slot.",
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^(hero-cover|conclusion-cover|nora-helmer|mrs-linde|anne-marie|torvald-helmer|nils-krogstad|helene|dr-rank|emmy-helmer|bob-helmer|ivar-helmer)$",
+          "description": "Canonical production photo slot identifier."
+        },
+        "slotKind": {
+          "type": "string",
+          "enum": ["hero", "conclusion", "character"],
+          "description": "Archive placement category for the photo slot."
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 25,
+          "maxLength": 550000,
+          "pattern": "^data:image\\/(jpeg|jpg|png|webp|gif|avif);base64,[A-Za-z0-9+/=]+$",
+          "description": "Compressed base64 image data URI sized safely within Firestore document bounds."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Original uploaded image file name."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional costume or stage note attached to the portrait."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase UID of the uploader."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the slot record was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the most recent update."
+        }
+      },
+      "required": [
+        "slotId",
+        "slotKind",
+        "dataUrl",
+        "fileName",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated archive editor profile without public PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Editor display name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "AdminGrant": {
+      "title": "Admin Grant",
+      "description": "Server-managed administrator grant document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/archivePhotos/{slotId}": {
+      "schema": { "$ref": "#/entities/ArchivePhoto" },
+      "description": "Publicly readable production photographs; verified authenticated uploads and owner/admin updates or resets."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-restricted editor display profiles."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Read-only administrator role lookup table."
+    }
+  }
+}
